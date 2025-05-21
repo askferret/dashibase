@@ -1,31 +1,36 @@
 <template>
   <View ref="view">
     <template #header>
-      <div>
-        {{ page.name }}
-      </div>
-      <div class="flex gap-2 items-end">
-        <FilterMenu :attributes="page.attributes.filter(attr => !attr.hidden)" @close="filterItems" />
-        <DeleteButton v-if="selected.length && !page.readonly" @click="deleteRows">
-          Delete
-        </DeleteButton>
-        <PrimaryButton v-if="!selected.length && !page.readonly" :to="`/${props.pageId}/new`">
-          New
-        </PrimaryButton>
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 w-full mb-4">
+        <div class="text-2xl sm:text-3xl font-bold tracking-tight text-primary dark:text-primary-dark">
+          {{ page.name }}
+        </div>
+        <div class="flex gap-2 items-end">
+          <FilterMenu :attributes="page.attributes.filter(attr => !attr.hidden)" @close="filterItems" />
+          <DeleteButton v-if="selected.length && !page.readonly" @click="deleteRows" class="transition focus:ring-2 focus:ring-accent">
+            Delete
+          </DeleteButton>
+          <PrimaryButton v-if="!selected.length && !page.readonly" :to="`/${props.pageId}/new`" class="bg-accent text-white hover:bg-accent-light focus:ring-2 focus:ring-accent">
+            New
+          </PrimaryButton>
+        </div>
       </div>
     </template>
     <!-- Triggers -->
     <div v-if="page.triggers.length" class="w-full py-2 px-4 md:px-10 flex gap-2 justify-end">
       <SecondaryButton v-for="trigger, i in page.triggers" :key="i"
-        @click="trigger.call ? trigger.call(selectedItems, store.user) : null">{{ trigger.label }}</SecondaryButton>
+        @click="trigger.call ? trigger.call(selectedItems, store.user) : null"
+        class="transition focus:ring-2 focus:ring-accent">{{ trigger.label }}</SecondaryButton>
     </div>
     <!-- Warning -->
-    <div v-if="warning" class="py-2 px-4 md:px-10 text-sm text-red-500">
-      {{ warning }}
-    </div>
+    <transition name="fade">
+      <div v-if="warning" class="py-2 px-4 md:px-10 text-sm rounded-lg bg-red-50 text-red-600 border border-red-200 shadow-sm mb-4">
+        {{ warning }}
+      </div>
+    </transition>
     <!-- Mobile view -->
     <div class="mt-2 sm:hidden">
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto rounded-lg shadow-center bg-surface">
         <Table :attributes="page.attributes.filter(attr => !attr.hidden).slice(0, 1)" :items="displayItems"
           :countFrom="(paginationNum - 1) * maxItems" @viewItem="viewRow" :readonly="page.readonly" />
       </div>
@@ -35,8 +40,10 @@
     <!-- Normal view -->
     <div class="hidden sm:block mb-24 w-full">
       <div class="px-4 md:px-10 w-full">
-        <Table ref="table" :attributes="page.attributes.filter(attr => !attr.hidden)" :items="displayItems"
-          :countFrom="(paginationNum - 1) * maxItems" @viewItem="viewRow" :readonly="page.readonly" />
+        <div class="rounded-xl shadow-center bg-surface p-2 md:p-6 transition-all">
+          <Table ref="table" :attributes="page.attributes.filter(attr => !attr.hidden)" :items="displayItems"
+            :countFrom="(paginationNum - 1) * maxItems" @viewItem="viewRow" :readonly="page.readonly" />
+        </div>
       </div>
       <Pagination v-if="maxPagination > 1" class="mt-10 px-10" :paginationList="paginationList"
         :maxPagination="maxPagination" v-model="paginationNum" />
@@ -115,6 +122,10 @@ function viewRow(itemIdx: number) {
   router.push(`/${props.pageId}/view/${itemId}`)
 }
 
+/**
+ * Delete selected rows after confirmation.
+ * Shows modal and handles async deletion.
+ */
 async function deleteRows() {
   if (!deleteModal.value) return
   const confirm = await deleteModal.value.confirm()
@@ -126,3 +137,10 @@ async function deleteRows() {
   }
 }
 </script>
+
+<!--
+JSDoc:
+- Modernized ListView for a Linear/Notion-inspired dashboard.
+- Uses accent color, soft backgrounds, and improved spacing.
+- Responsive, accessible, and delightful.
+-->

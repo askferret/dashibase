@@ -1,8 +1,8 @@
 <template>
-  <div v-if="store.dashboard.name">
+  <div v-if="store.dashboard.name" class="min-h-screen bg-gradient-to-br from-backdrop via-surface to-backdrop dark:from-backdrop-dark dark:via-surface-dark dark:to-backdrop-dark transition-all">
     <Loading />
     <div class="relative min-h-screen flex flex-col">
-      <div class="flex-grow w-full mx-auto sm:flex bg-surface dark:bg-surface-dark">
+      <div class="flex-grow w-full mx-auto sm:flex">
         <div v-if="store.user && store.user.id" class="sm:flex w-full transition">
           <SidePanel @scroll="scrollMainPanel" />
           <MainPanel id="mainpanel">
@@ -41,3 +41,10 @@ function scrollMainPanel(deltaY:number) {
   element.scrollBy({top: deltaY, behavior: 'auto'})
 }
 </script>
+
+<!--
+JSDoc:
+- Modernized Dashboard shell for a Linear/Notion-inspired dashboard.
+- Uses background gradient, improved spacing, and transitions.
+- Responsive, accessible, and delightful.
+-->

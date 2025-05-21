@@ -1,5 +1,5 @@
 <template>
-  <Button class="shadow border border-transparent bg-primary text-input-focus hover:bg-primary-focus disabled:bg-input-disabled disabled:text-tertiary dark:bg-primary-dark dark:text-input-focus-dark dark:hover:bg-primary-focus-dark dark:disabled:text-tertiary-dark dark:disabled:bg-input-disabled-dark"
+  <Button class="shadow-center border border-transparent bg-accent text-white hover:bg-accent-light focus:bg-accent-dark focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:bg-input-disabled disabled:text-tertiary dark:disabled:text-tertiary-dark dark:disabled:bg-input-disabled-dark rounded-lg px-4 py-2 transition-all font-semibold"
     :disabled="props.disabled" @click="emit('click')">
     <slot />
   </Button>
@@ -16,3 +16,10 @@ const props = defineProps({
 })
 const emit = defineEmits(['click'])
 </script>
+
+<!--
+JSDoc:
+- Modernized PrimaryButton for a Linear/Notion-inspired dashboard.
+- Uses accent color, rounded corners, and improved focus/hover states.
+- Responsive, accessible, and delightful.
+-->

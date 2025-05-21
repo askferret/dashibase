@@ -9,13 +9,13 @@
       </slot>
     </template>
     <slot>
-      <p>
+      <p class="text-neutral-600 dark:text-neutral-300 mt-2">
         Deleting is irreversible
       </p>
     </slot>
     <template #buttons>
-      <TertiaryButton @click="_cancel">Cancel</TertiaryButton>
-      <DeleteButton @click="_confirm">Confirm</DeleteButton>
+      <TertiaryButton @click="_cancel" class="focus:ring-2 focus:ring-accent">Cancel</TertiaryButton>
+      <DeleteButton @click="_confirm" class="focus:ring-2 focus:ring-accent">Confirm</DeleteButton>
     </template>
   </Modal>
 </template>
@@ -31,6 +31,9 @@ const show = ref(false)
 const resolvePromise = ref<Function|undefined>(undefined)
 const rejectPromise = ref<Function|undefined>(undefined)
 
+/**
+ * Show the modal and return a promise that resolves to true/false.
+ */
 function confirm () {
   show.value = true
   return new Promise((resolve, reject) => {
@@ -53,3 +56,10 @@ defineExpose({
   confirm,
 })
 </script>
+
+<!--
+JSDoc:
+- Modernized DeleteModal for a Linear/Notion-inspired dashboard.
+- Uses accent color, improved spacing, and button layout.
+- Responsive, accessible, and delightful.
+-->

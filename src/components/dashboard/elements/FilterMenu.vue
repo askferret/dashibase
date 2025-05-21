@@ -2,11 +2,11 @@
   <!-- Filter -->
   <Popover v-slot="{ open }" class="relative">
     <PopoverButton
-      :class="[open ? '' : 'text-opacity-90', 'shadow border border-transparent bg-overlay text-primary hover:bg-highlight hover:text-primary-focus disabled:bg-input-disabled disabled:text-tertiary dark:bg-overlay-dark dark:text-primary-dark dark:hover:bg-highlight-dark dark:hover:text-primary-focus-dark dark:disabled:bg-input-disabled-dark dark:disabled:text-tertiary-dark block rounded-md py-1 px-3 flex justify-center items-center gap-1 text-sm font-medium focus:outline-none focus:ring-0 transition']">
+      :class="[open ? 'ring-2 ring-accent' : '', 'shadow-sm border border-accent bg-overlay text-accent hover:bg-accent/10 hover:text-accent-dark focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:bg-input-disabled disabled:text-tertiary dark:bg-overlay-dark dark:text-accent dark:hover:bg-accent/20 dark:disabled:text-tertiary-dark dark:disabled:bg-input-disabled-dark rounded-lg px-4 py-2 transition-all font-semibold flex justify-center items-center gap-1 text-sm']">
       Filter
-      <FilterIcon v-if="!filters.length" class="w-3.5" />
+      <FilterIcon v-if="!filters.length" class="w-4" />
       <div v-if="filters.length"
-        class="rounded-full px-1.5 text-xs mt-0.5 transition bg-neutral-200 dark:bg-neutral-800">
+        class="rounded-full px-1.5 text-xs mt-0.5 transition bg-accent/10 text-accent font-bold">
         {{ filters.length }}
       </div>
     </PopoverButton>
@@ -15,12 +15,12 @@
       leave-from-class="transform opacity-100 scale-100" leave-to-class="transform opacity-0 scale-95"
       @after-enter="init" @after-leave="apply">
       <PopoverPanel
-        class="min-w-[20rem] origin-top-right fixed sm:absolute left-4 sm:right-0 sm:left-auto mt-2 rounded-md shadow-lg ring-0 ring-opacity-5 focus:outline-none z-50 bg-overlay dark:bg-overlay-dark text-primary dark:text-primary-dark">
+        class="min-w-[20rem] origin-top-right fixed sm:absolute left-4 sm:right-0 sm:left-auto mt-2 rounded-xl shadow-xl ring-0 ring-opacity-5 focus:outline-none z-50 bg-overlay dark:bg-overlay-dark text-primary dark:text-primary-dark p-4">
         <div v-if="filters.length"
-          class="px-3 py-3 text-xs flex flex-col gap-2 w-full text-primary dark:text-primary-dark">
+          class="pb-3 text-xs flex flex-col gap-2 w-full text-primary dark:text-primary-dark">
           <div>Show rows</div>
           <div class="flex items-center w-full justify-between" v-for="filter, i in filters" :key="i">
-            <div class="flex items-center w-max">
+            <div class="flex items-center w-max gap-2">
               <div v-if="i === 0">where</div>
               <DropDown v-else-if="i === 1" v-model="conjunction" :options="['and', 'or'].map(i => {return {label: i, value: i}})" size="sm" />
               <div v-else>{{ conjunction }}</div>
@@ -36,32 +36,32 @@
               <input v-if="['uuid', 'text', 'character varying', 'smallint', 'integer', 'bigint', 'real', 'double precision', 'numeric'].includes(getSupabaseType(filter.column))" :value="filter.value"
                 @input="updateFilter(i, 'value', ($event.target as HTMLInputElement).value)"
                 placeholder="Enter condition"
-                class="ml-2 w-24 sm:w-32 rounded-md py-0 focus:outline-none focus:ring-0 text-xs border-neutral-300 focus:border-neutral-500 bg-overlay dark:bg-overlay-dark dark:border-neutral-700 dark:focus:border-neutral-500 dark:placeholder:text-neutral-400" />
+                class="ml-2 w-24 sm:w-32 rounded-md py-1 px-2 border border-neutral-200 dark:border-neutral-700 focus:ring-2 focus:ring-accent focus:border-accent dark:focus:border-accent bg-surface dark:bg-surface-dark text-xs transition" />
               <input v-else-if="['date'].includes(getSupabaseType(filter.column))" type="date" :value="filter.value"
                 @input="updateFilter(i, 'value', ($event.target as HTMLInputElement).value)"
                 placeholder="Enter condition"
-                class="ml-2 rounded-md p-0 border-none focus:outline-none focus:ring-0 text-xs border-neutral-300 focus:border-neutral-500 bg-overlay dark:bg-overlay-dark dark:border-neutral-700 dark:focus:border-neutral-500 dark:placeholder:text-neutral-400" />
+                class="ml-2 rounded-md p-0 border border-neutral-200 dark:border-neutral-700 focus:ring-2 focus:ring-accent focus:border-accent dark:focus:border-accent bg-surface dark:bg-surface-dark text-xs transition" />
               <input v-else-if="['time without time zone', 'time with time zone'].includes(getSupabaseType(filter.column))" type="time" :value="filter.value"
                 @input="updateFilter(i, 'value', ($event.target as HTMLInputElement).value)"
                 placeholder="Enter condition"
-                class="ml-2 rounded-md p-0 border-none focus:outline-none focus:ring-0 text-xs border-neutral-300 focus:border-neutral-500 bg-overlay dark:bg-overlay-dark dark:border-neutral-700 dark:focus:border-neutral-500 dark:placeholder:text-neutral-400" />
+                class="ml-2 rounded-md p-0 border border-neutral-200 dark:border-neutral-700 focus:ring-2 focus:ring-accent focus:border-accent dark:focus:border-accent bg-surface dark:bg-surface-dark text-xs transition" />
               <input v-else-if="['timestamp without time zone', 'timestamp with time zone'].includes(getSupabaseType(filter.column))" type="datetime-local" :value="filter.value"
                 @input="updateFilter(i, 'value', ($event.target as HTMLInputElement).value)"
                 placeholder="Enter condition"
-                class="ml-2 rounded-md p-0 border-none focus:outline-none focus:ring-0 text-xs border-neutral-300 focus:border-neutral-500 bg-overlay dark:bg-overlay-dark dark:border-neutral-700 dark:focus:border-neutral-500 dark:placeholder:text-neutral-400" />
+                class="ml-2 rounded-md p-0 border border-neutral-200 dark:border-neutral-700 focus:ring-2 focus:ring-accent focus:border-accent dark:focus:border-accent bg-surface dark:bg-surface-dark text-xs transition" />
               <DropDown  v-else-if="getSupabaseType(filter.column) === 'boolean'"
                 :modelValue="filter.value" @update:modelValue="value => updateFilter(i, 'value', value)"
                 :options="[true, false].map(i => {return {label: i.toString(), value: i}})"
                 size="sm" class="ml-2" />
             </div>
-            <XIcon class="w-3.5 hover:text-red-600 cursor-pointer" @click="deleteFilter(i)" />
+            <XIcon class="w-4 hover:text-red-600 cursor-pointer transition" @click="deleteFilter(i)" />
           </div>
         </div>
         <button
-          class="group px-3 py-3 w-full text-left bg-transparent rounded-b-md text-xs focus:outline-none focus:ring-0 transition flex justify-between"
+          class="group px-3 py-3 w-full text-left bg-transparent rounded-b-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent transition flex justify-between hover:bg-accent/5"
           @click="addFilter">
-          <span>Add filter</span>
-          <PlusIcon class="w-3.5 group-hover:text-green-600 dark:group-hover:text-green-300" />
+          <span class="font-semibold text-accent">Add filter</span>
+          <PlusIcon class="w-4 group-hover:text-green-600 dark:group-hover:text-green-300 transition" />
         </button>
       </PopoverPanel>
     </transition>
@@ -69,10 +69,10 @@
   <!-- Sort -->
   <Popover v-slot="{ open }" class="relative">
     <PopoverButton
-      :class="[open ? '' : 'text-opacity-90', 'shadow border border-transparent bg-overlay text-primary hover:bg-highlight hover:text-primary-focus disabled:bg-input-disabled disabled:text-tertiary dark:bg-overlay-dark dark:text-primary-dark dark:hover:bg-highlight-dark dark:hover:text-primary-focus-dark dark:disabled:bg-input-disabled-dark dark:disabled:text-tertiary-dark block rounded-md py-1 px-3 flex justify-center items-center gap-1 text-sm font-medium focus:outline-none focus:ring-0 transition']">
+      :class="[open ? 'ring-2 ring-accent' : '', 'shadow-sm border border-accent bg-overlay text-accent hover:bg-accent/10 hover:text-accent-dark focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:bg-input-disabled disabled:text-tertiary dark:bg-overlay-dark dark:text-accent dark:hover:bg-accent/20 dark:disabled:text-tertiary-dark dark:disabled:bg-input-disabled-dark rounded-lg px-4 py-2 transition-all font-semibold flex justify-center items-center gap-1 text-sm']">
       Sort
-      <SwitchVerticalIcon v-if="!sorts.length" class="w-3.5" />
-      <div v-if="sorts.length" class="rounded-full px-1.5 text-xs mt-0.5 transition bg-neutral-200 dark:bg-neutral-800">
+      <SwitchVerticalIcon v-if="!sorts.length" class="w-4" />
+      <div v-if="sorts.length" class="rounded-full px-1.5 text-xs mt-0.5 transition bg-accent/10 text-accent font-bold">
         {{ sorts.length }}
       </div>
     </PopoverButton>
@@ -81,11 +81,11 @@
       leave-from-class="transform opacity-100 scale-100" leave-to-class="transform opacity-0 scale-95"
       @after-enter="init" @after-leave="apply">
       <PopoverPanel
-        class="min-w-[20rem] origin-top-right fixed sm:absolute left-4 sm:right-0 sm:left-auto mt-2 rounded-md shadow-lg ring-0 ring-opacity-5 focus:outline-none z-50 bg-overlay text-primary dark:bg-overlay-dark dark:text-primary-dark">
+        class="min-w-[20rem] origin-top-right fixed sm:absolute left-4 sm:right-0 sm:left-auto mt-2 rounded-xl shadow-xl ring-0 ring-opacity-5 focus:outline-none z-50 bg-overlay text-primary dark:bg-overlay-dark dark:text-primary-dark p-4">
         <div v-if="sorts.length"
-          class="px-3 pt-3 text-xs flex flex-col gap-2 w-full text-primary dark:text-primary-dark">
+          class="pt-3 text-xs flex flex-col gap-2 w-full text-primary dark:text-primary-dark">
           <div class="flex items-center w-full justify-between" v-for="sort, i in sorts" :key="i">
-            <div class="flex items-center w-max">
+            <div class="flex items-center w-max gap-2">
               <div v-if="i === 0">Sort by</div>
               <div v-else>then</div>
               <DropDown :modelValue="sort.column" @update:modelValue="value => updateSort(i, 'column', value)"
@@ -95,14 +95,14 @@
                 :options="[{ label: 'Ascending', value: true }, { label: 'Descending', value: false }]"
                 size="sm" class="ml-2" />
             </div>
-            <XIcon class="w-3.5 hover:text-red-600 cursor-pointer" @click="deleteSort(i)" />
+            <XIcon class="w-4 hover:text-red-600 cursor-pointer transition" @click="deleteSort(i)" />
           </div>
         </div>
         <button
-          class="group px-3 pb-3 w-full text-left bg-transparent rounded-b-md inline-flex text-xs focus:outline-none focus:ring-0 transition flex justify-between"
+          class="group px-3 py-3 w-full text-left bg-transparent rounded-b-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent transition flex justify-between hover:bg-accent/5"
           @click="addSort">
-          <span>Add sort</span>
-          <PlusIcon class="w-3.5 group-hover:text-green-600 dark:group-hover:text-green-300" />
+          <span class="font-semibold text-accent">Add sort</span>
+          <PlusIcon class="w-4 group-hover:text-green-600 dark:group-hover:text-green-300 transition" />
         </button>
       </PopoverPanel>
     </transition>
@@ -306,3 +306,10 @@ function deleteSort(idx: number) {
   sorts.value.splice(idx, 1)
 }
 </script>
+
+<!--
+JSDoc:
+- Modernized FilterMenu for a Linear/Notion-inspired dashboard.
+- Uses accent color, rounded corners, and improved focus/hover states.
+- Responsive, accessible, and delightful.
+-->

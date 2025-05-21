@@ -1,6 +1,6 @@
 <template>
   <Popover class="">
-    <div id="sidepanel" class="sm:fixed h-full bg-gradient-to-b from-backdrop to-surface dark:from-backdrop-dark dark:to-surface-dark flex-none sm:w-64 flex flex-col justify-between text-primary dark:text-primary-dark">
+    <div id="sidepanel" class="sm:fixed h-full bg-gradient-to-b from-backdrop to-surface dark:from-backdrop-dark dark:to-surface-dark flex-none sm:w-64 flex flex-col justify-between text-primary dark:text-primary-dark shadow-xl rounded-r-xl">
       <div class="space-y-8">
         <div class="px-4 sm:px-0 flex justify-between items-center sm:block w-full">
           <!-- App Name -->
@@ -15,11 +15,31 @@
             </PopoverButton>
           </div>
           <div class="hidden sm:block">
-            <!-- Pages -->
-            <div class="space-y-1 px-3">
+            <!-- Dashboard/Tiles Link -->
+            <div class="space-y-1 px-3 mb-2">
+              <router-link
+                to="/dashboard"
+                class="block w-full truncate font-medium text-left px-4 py-2 hover:bg-accent/10 hover:text-accent rounded-lg transition flex items-center gap-2"
+                :class="[route.path === '/dashboard' ? 'bg-accent/10 text-accent font-semibold shadow rounded-lg' : '']"
+              >
+                <span class="inline-block w-5 h-5 mr-2 text-accent"><MenuIcon /></span>
+                Dashboard
+              </router-link>
+            </div>
+            <!-- Files Page Link -->
+            <div class="space-y-1 px-3 mb-2">
+              <router-link to="/file_manager" class="block w-full truncate font-medium text-left px-4 py-2 hover:bg-accent/10 hover:text-accent rounded-lg transition flex items-center gap-2"
+                :class="[route.path === '/file_manager' ? 'bg-accent/10 text-accent font-semibold shadow rounded-lg' : '']">
+                <span class="inline-block w-5 h-5 mr-2 text-accent"><UserCircleIcon /></span>
+                File Manager
+              </router-link>
+            </div>
+            <!-- Pages (hide on /files) -->
+            <div v-if="route.path !== '/file_manager'" class="space-y-1 px-3">
               <template v-for="page in store.dashboard.pages" :key="page.name" >
-                <router-link :to="`/${page.page_id}`" class="block w-full truncate font-medium text-left px-4 py-2 hover:bg-surface dark:hover:bg-surface-dark"
-                  :class="[route.params.pageId === page.page_id ? 'bg-surface dark:bg-surface-dark font-semibold shadow rounded' : '']">
+                <router-link :to="`/${page.page_id}`" class="block w-full truncate font-medium text-left px-4 py-2 hover:bg-accent/10 hover:text-accent rounded-lg transition flex items-center gap-2"
+                  :class="[route.params.pageId === page.page_id ? 'bg-accent/10 text-accent font-semibold shadow rounded-lg' : '']">
+                  <span class="inline-block w-5 h-5 mr-2 text-accent"><MenuIcon /></span>
                   {{ page.name }}
                 </router-link>
               </template>
@@ -69,7 +89,10 @@
             <div class="flex flex-col divide-y border-t text-neutral-800 border-neutral-200 divide-neutral-200 dark:text-neutral-300 dark:border-neutral-700 dark:divide-neutral-700">
               <template v-for="page in store.dashboard.pages" :key="page.name" >
                 <template class="block hover:bg-neutral-100 font-medium">
-                  <button @click="openLink(page.page_id, close)" class="px-4 sm:px-6 py-4 block w-full truncate font-medium text-left">{{ page.name }}</button>
+                  <button @click="openLink(page.page_id, close)" class="px-4 sm:px-6 py-4 block w-full truncate font-medium text-left flex items-center gap-2">
+                    <span class="inline-block w-5 h-5 mr-2 text-accent"><MenuIcon /></span>
+                    {{ page.name }}
+                  </button>
                 </template>
               </template>
               <a class="cursor-pointer hover:bg-neutral-100 font-medium px-4 sm:px-6 py-4 block w-full truncate" @click="signOut">Log out</a>
@@ -132,3 +155,10 @@ onMounted(() => {
   }
 })
 </script>
+
+<!--
+JSDoc:
+- Modernized SidePanel for a Notion-inspired dashboard.
+- Uses sidebar icons, accent color, rounded corners, and improved avatar/logout area.
+- Responsive, accessible, and delightful.
+-->

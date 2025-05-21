@@ -1,13 +1,18 @@
 import { ref, computed, watch } from 'vue'
 import * as _ from 'lodash'
 import { createClient } from '@supabase/supabase-js'
-import config from '@/dashibaseConfig'
+// import config from '@/dashibaseConfig' // No longer needed for dynamic config
 import router from '@/router'
 import { Page, Attribute, AttributeType } from './config'
 import { useStore } from './store'
 import { isHostedByDashibase, supabase, getDashboardMetadata, loadDashboardMetadata } from './supabase'
 import { getSchema } from './schema'
 import { getQueryAttributes, getForeignPrimaryKeyAttribute } from './joins'
+// Dynamic config imports
+import { fetchSupabaseSchema } from './fetchSchema'
+import { generateDashibaseConfigFromSchema } from './generateConfigFromSchema'
+import { dashibaseConfigOverrides } from '../dashibaseConfigOverrides'
+import { mergeConfigWithOverrides } from './mergeConfigWithOverrides'
 
 const pageConfigs = {
   list: {
@@ -29,7 +34,19 @@ export async function initDashboard () {
   const store = useStore()
   if (!store.user || !store.user.id) return
   if (!isHostedByDashibase) {
-    store.dashboard.pages = config.pages
+    try {
+      store.initializing.dashboard = true
+      const schema = await fetchSupabaseSchema()
+      const pages = generateDashibaseConfigFromSchema(schema)
+      const mergedPages = mergeConfigWithOverrides(pages, dashibaseConfigOverrides)
+      store.dashboard.pages = mergedPages
+      console.log('[Dashibase] Loaded dynamic dashboard config:', mergedPages)
+    } catch (err) {
+      console.error('Failed to load dynamic config:', err)
+      store.dashboard.pages = []
+    } finally {
+      store.initializing.dashboard = false
+    }
     return
   }
   if (store.initializing.dashboard) return

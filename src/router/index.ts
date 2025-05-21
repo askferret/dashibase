@@ -25,6 +25,16 @@ const routes = [
         component: Dashboard,
         children: [
           {
+            path: "/dashboard",
+            name: "DashboardHome",
+            component: () => import("@/components/dashboard/views/DashboardHome.vue"),
+          },
+          {
+            path: "/file_manager",
+            name: "Files",
+            component: () => import("@/components/dashboard/views/FilesView.vue"),
+          },
+          {
             path: "/:pageId",
             component: ViewContainer,
             props: true,
